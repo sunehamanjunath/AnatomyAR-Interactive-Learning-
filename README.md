@@ -1,109 +1,93 @@
-# AnatomyAR - Learn anatomy in Augmented Reality
+# 🫀 AnatomyAR - Interactive Anatomy Learning in 3D & AR
 
-A mobile-friendly web app built from the *AR Anatomy Learning Platform* brief. The core request
-was simple:
+**Learn anatomy by exploring it, not just reading about it.** AnatomyAR turns a phone or laptop into an anatomy lab: scan a card and a real 3D organ appears in the room, tap its parts to learn them, listen to explanations, and test yourself with quizzes - all in the browser, no app install needed.
 
-> **Scan an image → show the basic 3D model of that organ.**
+🔗 **Live demo:** 
+click on this link for the final website:  https://sunehamanjunath.github.io/AnatomyAR-Interactive-Learning-/
 
-That works - and the app goes well beyond it, into something genuinely demo-worthy.
-
-No app store, no Unity, no Android Studio. It runs in the phone's web browser.
+> 💡 Open the live link on your **phone** to try the AR features (camera access works over HTTPS on GitHub Pages).
 
 ---
 
-## Features
+## ✨ Features
 
-- **AR scanner** - point the camera at a card and the matching 3D organ appears, anchored on it.
-  Pinch to zoom, drag to rotate, and tap **📸** to capture an AR photo. A live info card shows
-  the organ's name, system and a key fact.
-- **Immersive 3D study pages** - each organ opens in a full viewer with numbered **tap-to-learn
-  hotspots** (parts + what they do), key-fact cards and a fun fact.
-- **Voice explanations** - a narrator reads any organ or part aloud, plus a hands-free **guided
-  tour** that rotates the model while explaining each part.
-- **AI Anatomy Assistant** - a chat that answers questions about organs and body systems. Works
-  **offline** out of the box; optionally connect a Claude API key (🔑 in the chat) for full AI answers.
-- **Quiz mode** - per-organ or mixed multiple-choice quizzes with scoring and feedback.
-- **Progress dashboard** - the home page tracks which organs you've studied and your best quiz score,
-  saved locally on your device (`js/progress.js`).
-- **Quiz score history** - every quiz result is saved, with a "recent scores" list and a
-  new-best-score callout on the results screen.
-- **Compare mode** - pick any two organs on the new **Compare** page and see their facts, parts and
-  fun facts side by side.
-- **Organ search** - filter the home page gallery live by organ name or body system.
-- **Installable app (PWA)** - "Add to Home screen" and it works offline after the first visit.
-- **Fast** - models are Draco-compressed (~7× smaller) so they load in a second or two.
+| Feature | What it does |
+|---|---|
+| 📷 **AR Scanner** | Point your camera at a printed/on-screen marker card and the matching 3D organ appears anchored in real space. |
+| 🧩 **Interactive 3D study pages** | Rotate, zoom and explore each organ. Numbered hotspots label its parts and explain their functions. |
+| 🔊 **Voice narration & guided tour** | A built-in narrator reads explanations aloud, and a guided tour walks through every part automatically. |
+| 🤖 **AI assistant** | Ask anatomy questions in a chat widget (works offline with a built-in knowledge base). |
+| 🧠 **Quizzes** | Per-organ or mixed multiple-choice quizzes with instant feedback. |
+| 📊 **Progress dashboard** | The home page tracks how many organs you've explored and your best quiz score. |
+| 🏆 **Quiz score history** | Every attempt is saved - see your recent scores and get a "new best!" callout. |
+| 🔍 **Organ search** | Filter the gallery live by organ name or body system. |
+| ⚖️ **Compare mode** | Pick any two organs and view their facts, parts and fun facts side by side. |
+| 📲 **Installable & offline (PWA)** | Add it to your home screen; it keeps working offline after the first visit. |
 
-## Organs & scan-card mapping
+## 🫁 Organs covered
 
-| Card | Organ | System |
-|------|-------|--------|
-| 0 | Heart | Circulatory |
-| 1 | Brain | Nervous |
-| 2 | Lungs | Respiratory |
-| 3 | Kidney | Urinary |
-| 4 | Pelvis | Skeletal |
-| 5 | Liver | Digestive |
+Heart · Brain · Lungs · Kidney · Liver · Pelvis
 
----
+## 🛠️ Tech stack
 
-## Run it
+- **HTML, CSS, vanilla JavaScript** - no build step, no framework
+- **[`<model-viewer>`](https://modelviewer.dev/)** for interactive 3D models and AR view
+- **[AR.js](https://ar-js-org.github.io/AR.js-Docs/)** for marker-based AR scanning
+- **Web Speech API** for text-to-speech narration
+- **localStorage** for progress and quiz history (stays on the user's device)
+- **Service Worker + Web App Manifest** for PWA / offline support
+- **GitHub Pages** for hosting
 
-The camera **only works over HTTPS or `localhost`** (a browser rule).
-
-### On your phone (recommended for the demo)
-- **Netlify Drop** - go to https://app.netlify.com/drop and drag the whole `IDT` folder in.
-  You instantly get an HTTPS link. Open it on the phone.
-- **GitHub Pages** - push the folder to a repo → Settings → Pages → deploy from `main`.
-
-Then: open the link → **AR Scanner** → allow the camera → point at a printed scan card
-(print `Scan_Cards.pdf` or open `markers.html` on another screen).
-
-### Quick local check (gallery + study pages; camera needs the phone)
-```bash
-python -m http.server 8000
-```
-Open `http://localhost:8000`.
-
-> Dev note: this is a PWA with a cache-first service worker. While editing, append `?nosw=1`
-> to the URL (or clear site data) so you always get fresh files. The `sw.js` cache version
-> (`anatomyar-vN`) is bumped to push updates to returning users.
-
----
-
-## Project structure
+## 📁 Project structure
 
 ```
-index.html        Home + 3D gallery + progress dashboard + search
-organ.html        Immersive study page (?id=heart …)
+index.html        Home: 3D gallery, progress dashboard, search
+organ.html        Immersive study page (?id=heart, brain, ...)
 scan.html         AR scanner
 quiz.html         Quizzes + score history
-markers.html      On-screen scan cards
 compare.html      Side-by-side organ comparison
+markers.html      Printable scan cards
 css/style.css     Design system
 js/
-  organs.js       All organ content (facts, parts, quizzes) - edit here
-  home.js study.js quiz.js compare.js   Page logic
+  organs.js       All organ content (facts, parts, quiz questions)
+  home.js         Home page: gallery, search, progress panel
+  study.js        Study page: hotspots, narration, guided tour
+  quiz.js         Quiz engine + score history
+  compare.js      Compare page logic
   progress.js     Studied-organs + quiz-history tracking (localStorage)
-  assistant.js    AI assistant (offline KB + optional Claude API)
-  ar-components.js  AR.js components (auto-fit, gestures, info card)
-  ui.js markers.js
-models/           Draco-compressed .glb organ models
-markers/          Barcode marker images
-manifest.webmanifest, sw.js, icons/   PWA
-Scan_Cards.pdf    Printable cards
-Project_Guide.pdf What it is + how to deploy & present
-make_pdfs.py      Regenerates the two PDFs
+  assistant.js    Chat assistant
+  ar-components.js, markers.js, ui.js
+models/           3D organ models (.glb)
+markers/          AR marker images
+sw.js             Service worker (offline support)
 ```
 
-## Add or change an organ
-1. Drop a `.glb` in `models/`.
-2. Add an entry in `js/organs.js` (copy an existing one; fill in facts, parts, quiz; use the next free `marker` number).
-3. Copy an `<a-marker>` block in `scan.html`, set its `value` and model `src`.
-4. Re-run `python make_pdfs.py` to refresh the scan cards.
+## 🚀 Run it locally
 
-## Credits / licensing
-- 3D models: **HuBMAP Consortium - CCF 3D Reference Object Library**, **CC BY 4.0**.
-  https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html
-- AR: **AR.js** + **A-Frame**. 3D viewer: **Google `<model-viewer>`**. Voice: **Web Speech API**.
+No install needed - it's a static site. From the project folder:
 
-Keep the CC BY 4.0 attribution (it's in the app footer and the guide) if you publish or submit this.
+```bash
+# Option 1: Python
+python -m http.server 8000
+
+# Option 2: Node
+npx serve
+```
+
+Then open `http://localhost:8000`. (Use a local server rather than double-clicking `index.html`, since the service worker and camera need `http://localhost` or HTTPS.)
+
+## 🔮 Future ideas
+
+- More organs and body systems
+- Dark/light theme toggle
+- Bookmark favourite organs
+- Spaced-repetition quiz mode
+
+## 🙏 Credits
+
+- 3D models © [HuBMAP Consortium](https://hubmapconsortium.org/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## 👩‍💻 Author
+
+**Suneha** - Computer Science & Engineering student, Bengaluru
+GitHub: [@sunehamanjunath](https://github.com/sunehamanjunath)
